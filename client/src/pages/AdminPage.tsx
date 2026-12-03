@@ -47,12 +47,22 @@ export function AdminPage() {
   const [createContent, setCreateContent] = useState('');
   const [createError, setCreateError] = useState<string | null>(null);
 
+  // Site-wide general password state
+  const [sitePassEnabled, setSitePassEnabled] = useState(false);
+  const [sitePassInput, setSitePassInput] = useState('');
+  const [sitePassMsg, setSitePassMsg] = useState<string | null>(null);
+  const [sitePassErr, setSitePassErr] = useState<string | null>(null);
+
   const loadData = useCallback(async (q?: string) => {
     setLoading(true);
     try {
-      const res = await adminApi.listNotes(q);
+      const [res, sitePass] = await Promise.all([
+        adminApi.listNotes(q),
+        adminApi.getSitePassword(),
+      ]);
       setStats(res.stats);
       setNotes(res.notes);
+      setSitePassEnabled(sitePass.enabled);
     } finally {
       setLoading(false);
     }
@@ -147,6 +157,37 @@ export function AdminPage() {
       await loadData(search);
     } catch (err) {
       setCreateError(err instanceof Error ? err.message : 'Erro ao criar bloco.');
+    }
+  };
+
+  const handleSaveSitePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSitePassMsg(null);
+    setSitePassErr(null);
+    try {
+      const res = await adminApi.setSitePassword(sitePassInput);
+      setSitePassEnabled(res.enabled);
+      setSitePassInput('');
+      setSitePassMsg(
+        res.enabled
+          ? 'Senha geral atualizada! Novos acessos precisarão da nova senha.'
+          : 'Senha geral removida. O site está aberto.'
+      );
+    } catch (err) {
+      setSitePassErr(err instanceof Error ? err.message : 'Erro ao salvar senha geral.');
+    }
+  };
+
+  const handleRemoveSitePassword = async () => {
+    setSitePassMsg(null);
+    setSitePassErr(null);
+    try {
+      const res = await adminApi.setSitePassword('');
+      setSitePassEnabled(res.enabled);
+      setSitePassInput('');
+      setSitePassMsg('Senha geral removida. O site está aberto.');
+    } catch (err) {
+      setSitePassErr(err instanceof Error ? err.message : 'Erro ao remover senha geral.');
     }
   };
 
@@ -269,6 +310,73 @@ export function AdminPage() {
             </div>
             <p className="mt-2 text-3xl font-bold">{stats.updatedLast24h}</p>
           </div>
+        </div>
+
+        {/* General Site Password Settings */}
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold">Senha Geral do Site</h2>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                    sitePassEnabled
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                  }`}
+                >
+                  {sitePassEnabled ? 'Ativa' : 'Desativada'}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Quando ativa, visitantes precisam informar esta senha uma vez por
+                navegador para ver qualquer conteúdo do site.
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSaveSitePassword}
+            className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center"
+          >
+            <input
+              type="password"
+              value={sitePassInput}
+              onChange={(e) => setSitePassInput(e.target.value)}
+              placeholder={
+                sitePassEnabled
+                  ? 'Digite uma nova senha geral (mín. 4 caracteres)'
+                  : 'Definir senha geral (mín. 4 caracteres)'
+              }
+              className="flex-1 max-w-sm rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+            >
+              {sitePassEnabled ? 'Alterar senha geral' : 'Ativar senha geral'}
+            </button>
+            {sitePassEnabled && (
+              <button
+                type="button"
+                onClick={handleRemoveSitePassword}
+                className="rounded-xl border border-rose-200 px-4 py-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/50"
+              >
+                Remover senha
+              </button>
+            )}
+          </form>
+
+          {sitePassMsg && (
+            <p className="mt-2 text-xs text-emerald-600 dark:text-emerald-400">
+              {sitePassMsg}
+            </p>
+          )}
+          {sitePassErr && (
+            <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+              {sitePassErr}
+            </p>
+          )}
         </div>
 
         {/* Search & Actions */}

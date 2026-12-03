@@ -169,4 +169,60 @@ test.describe.serial('anotepad QA E2E Flows', () => {
       .click();
     await expect(page.getByText('Nenhum bloco de notas encontrado.')).toBeVisible();
   });
+
+  test('5. General site password: admin sets, visitor unlocks and caches in browser, admin changes/removes', async ({
+    page,
+    browser,
+  }) => {
+    // 1. Admin enables site-wide password
+    await page.goto('/admin');
+    await page.getByPlaceholder('Senha do administrador').fill(adminPass);
+    await page.getByRole('button', { name: 'Acessar Dashboard' }).click();
+    await expect(page.getByText('Senha Geral do Site')).toBeVisible();
+
+    await page
+      .getByPlaceholder('Definir senha geral (mín. 4 caracteres)')
+      .fill('geral2026');
+    await page.getByRole('button', { name: 'Ativar senha geral' }).click();
+    await expect(page.getByText('Senha geral atualizada!')).toBeVisible();
+
+    // 2. Visitor is blocked on / and /:slug until entering general password
+    const visitorCtx = await browser.newContext();
+    const visitor = await visitorCtx.newPage();
+    await visitor.goto('/');
+    await expect(visitor.getByText('Digite a senha geral')).toBeVisible();
+
+    // Wrong password rejected
+    await visitor.getByPlaceholder('Senha geral do site').fill('errada');
+    await visitor.getByRole('button', { name: 'Entrar' }).click();
+    await expect(visitor.getByText('Senha geral incorreta.')).toBeVisible();
+
+    // Correct password unlocks and caches in localStorage + cookie
+    await visitor.getByPlaceholder('Senha geral do site').fill('geral2026');
+    await visitor.getByRole('button', { name: 'Entrar' }).click();
+    await expect(visitor.getByText('Bloco de notas compartilhável,')).toBeVisible();
+
+    // Reloading or visiting a note URL does NOT ask again
+    await visitor.goto('/qualquer-nota');
+    await expect(visitor.getByText('Reivindicar /qualquer-nota')).toBeVisible();
+
+    // 3. Admin changes the general password -> cached token is invalidated
+    await page
+      .getByPlaceholder('Digite uma nova senha geral (mín. 4 caracteres)')
+      .fill('geralNova99');
+    await page.getByRole('button', { name: 'Alterar senha geral' }).click();
+    await expect(page.getByText('Senha geral atualizada!')).toBeVisible();
+
+    await visitor.reload();
+    await expect(visitor.getByText('Digite a senha geral')).toBeVisible();
+
+    // 4. Admin removes the general password -> site is open again
+    await page.getByRole('button', { name: 'Remover senha' }).click();
+    await expect(page.getByText('Senha geral removida.')).toBeVisible();
+
+    await visitor.reload();
+    await expect(visitor.getByText('Reivindicar /qualquer-nota')).toBeVisible();
+
+    await visitorCtx.close();
+  });
 });

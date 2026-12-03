@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { NotesDatabase } from './db';
 import { createNotesRouter } from './routes/notes';
 import { createAdminRouter } from './routes/admin';
+import { createSiteAuthRouter, requireSiteAccess } from './routes/siteAuth';
 
 export function createApp(db: NotesDatabase, clientDistDir?: string): Express {
   const app = express();
@@ -17,7 +18,8 @@ export function createApp(db: NotesDatabase, clientDistDir?: string): Express {
     res.json({ ok: true });
   });
 
-  app.use('/api/notes', createNotesRouter(db));
+  app.use('/api/site-auth', createSiteAuthRouter(db));
+  app.use('/api/notes', requireSiteAccess(db), createNotesRouter(db));
   app.use('/api/admin', createAdminRouter(db));
 
   if (clientDistDir && fs.existsSync(clientDistDir)) {

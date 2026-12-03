@@ -48,7 +48,48 @@ export class NotesDatabase {
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
+      CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
     `);
+  }
+
+  getSetting(key: string): string | undefined {
+    const row = this.db
+      .prepare('SELECT value FROM settings WHERE key = ?')
+      .get(key) as { value: string } | undefined;
+    return row?.value;
+  }
+
+  setSetting(key: string, value: string): void {
+    this.db
+      .prepare(
+        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+      )
+      .run(key, value);
+  }
+
+  deleteSetting(key: string): void {
+    this.db.prepare('DELETE FROM settings WHERE key = ?').run(key);
+  }
+
+  getSitePasswordConfig(): { hash: string | null; version: number } {
+    const hash = this.getSetting('site_password_hash') ?? null;
+    const version = Number(this.getSetting('site_password_version') ?? '1');
+    return { hash, version: Number.isFinite(version) ? version : 1 };
+  }
+
+  setSitePassword(passwordHash: string | null): number {
+    const current = this.getSitePasswordConfig();
+    const nextVersion = current.version + 1;
+    this.setSetting('site_password_version', String(nextVersion));
+    if (passwordHash) {
+      this.setSetting('site_password_hash', passwordHash);
+    } else {
+      this.deleteSetting('site_password_hash');
+    }
+    return nextVersion;
   }
 
   getNoteBySlug(slug: string): NoteRecord | undefined {

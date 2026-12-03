@@ -30,7 +30,7 @@ export function verifyAdminPassword(password: string): boolean {
 }
 
 interface TokenPayload {
-  type: 'note' | 'admin';
+  type: 'note' | 'admin' | 'site';
   slug?: string;
   v?: number;
   exp: number;
@@ -118,3 +118,22 @@ export function noteCookieName(slug: string): string {
 }
 
 export const ADMIN_COOKIE_NAME = 'admin_session';
+export const SITE_COOKIE_NAME = 'site_access';
+
+const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+
+export function signSiteToken(version: number): string {
+  return signPayload({
+    type: 'site',
+    v: version,
+    exp: Date.now() + ONE_YEAR_MS,
+  });
+}
+
+export function verifySiteToken(
+  token: string | undefined,
+  version: number
+): boolean {
+  const payload = verifyToken(token);
+  return payload !== null && payload.type === 'site' && payload.v === version;
+}

@@ -31,11 +31,15 @@ export interface AdminNoteDetail {
   updatedAt: string;
 }
 
+export const SITE_TOKEN_KEY = 'anotepad_site_token';
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
+  const siteToken = localStorage.getItem(SITE_TOKEN_KEY);
   const res = await fetch(url, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
+      ...(siteToken ? { 'X-Site-Token': siteToken } : {}),
       ...(options?.headers ?? {}),
     },
     ...options,
@@ -47,6 +51,25 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   }
   return data as T;
 }
+
+export const siteAuthApi = {
+  async status() {
+    return request<{ required: boolean; unlocked: boolean }>('/api/site-auth/status');
+  },
+  async verify(password: string) {
+    const res = await request<{ unlocked: boolean; token: string }>(
+      '/api/site-auth/verify',
+      {
+        method: 'POST',
+        body: JSON.stringify({ password }),
+      }
+    );
+    if (res.token) {
+      localStorage.setItem(SITE_TOKEN_KEY, res.token);
+    }
+    return res;
+  },
+};
 
 export const notesApi = {
   get(slug: string) {
@@ -130,5 +153,14 @@ export const adminApi = {
       `/api/admin/notes/${encodeURIComponent(slug)}`,
       { method: 'DELETE' }
     );
+  },
+  getSitePassword() {
+    return request<{ enabled: boolean }>('/api/admin/site-password');
+  },
+  setSitePassword(password: string) {
+    return request<{ enabled: boolean }>('/api/admin/site-password', {
+      method: 'PUT',
+      body: JSON.stringify({ password }),
+    });
   },
 };

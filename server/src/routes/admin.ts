@@ -55,6 +55,28 @@ export function createAdminRouter(db: NotesDatabase): Router {
 
   router.use(requireAdmin);
 
+  router.get('/site-password', (_req: Request, res: Response) => {
+    const { hash } = db.getSitePasswordConfig();
+    res.json({ enabled: Boolean(hash) });
+  });
+
+  router.put('/site-password', (req: Request, res: Response) => {
+    const password = req.body?.password;
+    if (typeof password !== 'string' || password.trim() === '') {
+      db.setSitePassword(null);
+      res.json({ enabled: false });
+      return;
+    }
+    if (password.length < 4) {
+      res
+        .status(400)
+        .json({ error: 'A senha geral deve ter pelo menos 4 caracteres.' });
+      return;
+    }
+    db.setSitePassword(hashPassword(password));
+    res.json({ enabled: true });
+  });
+
   router.get('/notes', (req: Request, res: Response) => {
     const q = typeof req.query.q === 'string' ? req.query.q : undefined;
     const stats = db.getStats();
