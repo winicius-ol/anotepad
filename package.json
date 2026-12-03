@@ -10,7 +10,8 @@
     "build": "npm run build:client && npm run build:server",
     "start": "node dist/server/index.js",
     "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@tiptap/extension-link": "^2.11.5",
@@ -35,6 +36,7 @@
     "tiptap-markdown": "^0.8.10"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/typography": "^0.5.16",
     "@tailwindcss/vite": "^4.0.9",
     "@types/cookie-parser": "^1.4.8",

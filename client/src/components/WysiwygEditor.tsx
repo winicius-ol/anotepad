@@ -112,6 +112,7 @@ export function WysiwygEditor({ value, onChange }: WysiwygEditorProps) {
   }) => (
     <button
       type="button"
+      onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       disabled={disabled}
       title={title}
