@@ -1,0 +1,17 @@
+services:
+  colega-secreto:
+    build: .
+    container_name: colega-secreto
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      SESSION_SECRET: ${SESSION_SECRET:-change-this-to-a-long-random-secret}
+      DB_PATH: /app/data/notes.db
+    volumes:
+      - notes_data:/app/data
+
+volumes:
+  notes_data:
