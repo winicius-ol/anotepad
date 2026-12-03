@@ -28,6 +28,18 @@ Bloco de notas compartilhável com suporte a **WYSIWYG** e **Markdown**, proteç
 
 Os dados ficam persistidos no volume Docker `notes_data` (`/app/data/notes.db`).
 
+### Cloudflare Tunnel (HTTPS / Domínio Próprio)
+
+O `docker-compose.yml` já inclui o serviço `cloudflared`. Para expor o `anotepad` com domínio próprio via Cloudflare Zero Trust:
+
+1. No painel **Cloudflare Zero Trust** → **Networks** → **Tunnels**, crie um túnel e copie o **Token**.
+2. Em **Public Hostname**, aponte seu domínio/subdomínio para:
+   - **Type**: `HTTP`
+   - **URL**: `anotepad:3000`
+3. Defina as variáveis de ambiente (no `.env` ou nas **Environment variables** do Portainer):
+   - `CLOUDFLARE_TUNNEL_TOKEN=<seu-token>`
+   - `COOKIE_SECURE=true` (recomendado quando acessado via HTTPS)
+
 ## Desenvolvimento Local
 
 Requer Node.js 22.5+ (ou Node 24/25):

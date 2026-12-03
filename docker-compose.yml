@@ -9,9 +9,18 @@ services:
       PORT: 3000
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
       SESSION_SECRET: ${SESSION_SECRET:-change-this-to-a-long-random-secret}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
       DB_PATH: /app/data/notes.db
     volumes:
       - notes_data:/app/data
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: anotepad-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - anotepad
 
 volumes:
   notes_data:
