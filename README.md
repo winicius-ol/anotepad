@@ -1,4 +1,4 @@
-# ColegaSecreto — Bloco de Notas Compartilhável
+# anotepad — Bloco de Notas Compartilhável
 
 Bloco de notas compartilhável com suporte a **WYSIWYG** e **Markdown**, proteção por **senha mestra na URL** (quem acessar primeiro o caminho define a senha) e **painel administrativo** para gerenciamento.
 

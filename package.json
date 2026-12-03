@@ -1,5 +1,5 @@
 {
-  "name": "colega-secreto",
+  "name": "anotepad",
   "version": "1.0.0",
   "private": true,
   "description": "Bloco de notas compartilhável com WYSIWYG, Markdown, proteção por senha mestra na URL e painel admin.",

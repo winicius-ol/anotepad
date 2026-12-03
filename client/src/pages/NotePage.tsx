@@ -198,7 +198,7 @@ export function NotePage() {
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
                 <FileText className="h-4 w-4" />
               </span>
-              <span className="hidden sm:inline">ColegaSecreto</span>
+              <span className="hidden sm:inline">anotepad</span>
             </Link>
             <span className="text-slate-300 dark:text-slate-700">/</span>
             <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs font-medium text-slate-700 dark:bg-slate-900 dark:text-slate-300">

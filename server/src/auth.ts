@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 const SESSION_SECRET =
   process.env.SESSION_SECRET ||
-  crypto.createHash('sha256').update('colega-secreto-dev-secret').digest('hex');
+  crypto.createHash('sha256').update('anotepad-dev-secret').digest('hex');
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 

@@ -35,7 +35,7 @@ function extractCookie(res: Response, name: string): string | null {
   return null;
 }
 
-describe('ColegaSecreto API', () => {
+describe('anotepad API', () => {
   it('rejects reserved slugs like admin and api', async () => {
     const res = await fetch(`${baseUrl}/api/notes/admin`);
     expect(res.status).toBe(400);

@@ -10,7 +10,7 @@ const db = new NotesDatabase(DB_PATH);
 const app = createApp(db, CLIENT_DIST_DIR);
 
 const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`ColegaSecreto rodando em http://0.0.0.0:${PORT}`);
+  console.log(`anotepad rodando em http://0.0.0.0:${PORT}`);
 });
 
 function shutdown() {
